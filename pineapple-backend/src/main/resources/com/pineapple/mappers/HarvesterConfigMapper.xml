@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.HarvesterConfigMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.HarvesterConfig">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--配置编号-->
+		<result column="config_no" property="configNo"  />
+		<!--采收类名-->
+		<result column="harvest_type" property="harvestType"  />
+		<!--输送链角度-->
+		<result column="conveyor_angle" property="conveyorAngle"  />
+		<!--输送链转速-->
+		<result column="conveyor_speed" property="conveyorSpeed"  />
+		<!--柔性杆转速-->
+		<result column="flexible_rod_speed" property="flexibleRodSpeed"  />
+		<!--履带机前进速度-->
+		<result column="crawler_speed" property="crawlerSpeed"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--修改时间-->
+		<result column="update_time" property="updateTime"  />
+		<!--1正常 0删除-->
+		<result column="is_deleted" property="isDeleted"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 h.id,h.config_no,h.harvest_type,h.conveyor_angle,h.conveyor_speed,
+		 h.flexible_rod_speed,h.crawler_speed,h.create_time,h.update_time,h.is_deleted
+		 
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  h.id = #{query.id}
+			</if>
+			<if test="query.configNo != null and query.configNo!=''">
+				 and  h.config_no = #{query.configNo}
+			</if>
+			<if test="query.harvestType != null and query.harvestType!=''">
+				 and  h.harvest_type = #{query.harvestType}
+			</if>
+			<if test="query.conveyorAngle != null">
+				 and  h.conveyor_angle = #{query.conveyorAngle}
+			</if>
+			<if test="query.conveyorSpeed != null">
+				 and  h.conveyor_speed = #{query.conveyorSpeed}
+			</if>
+			<if test="query.flexibleRodSpeed != null">
+				 and  h.flexible_rod_speed = #{query.flexibleRodSpeed}
+			</if>
+			<if test="query.crawlerSpeed != null">
+				 and  h.crawler_speed = #{query.crawlerSpeed}
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  h.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  h.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.isDeleted != null">
+				 and  h.is_deleted = #{query.isDeleted}
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.configNoFuzzy!= null  and query.configNoFuzzy!=''">
+				 and  h.config_no like concat('%', #{query.configNoFuzzy}, '%')
+			</if>
+			<if test="query.harvestTypeFuzzy!= null  and query.harvestTypeFuzzy!=''">
+				 and  h.harvest_type like concat('%', #{query.harvestTypeFuzzy}, '%')
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  h.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  h.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  h.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  h.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM harvester_config h <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM harvester_config h <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.HarvesterConfig">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO harvester_config
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.configNo != null">
+				 config_no,
+			</if>
+			<if test="bean.harvestType != null">
+				 harvest_type,
+			</if>
+			<if test="bean.conveyorAngle != null">
+				 conveyor_angle,
+			</if>
+			<if test="bean.conveyorSpeed != null">
+				 conveyor_speed,
+			</if>
+			<if test="bean.flexibleRodSpeed != null">
+				 flexible_rod_speed,
+			</if>
+			<if test="bean.crawlerSpeed != null">
+				 crawler_speed,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+			<if test="bean.isDeleted != null">
+				 is_deleted,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.configNo!=null">
+				 #{bean.configNo},
+			</if>
+			<if test="bean.harvestType!=null">
+				 #{bean.harvestType},
+			</if>
+			<if test="bean.conveyorAngle!=null">
+				 #{bean.conveyorAngle},
+			</if>
+			<if test="bean.conveyorSpeed!=null">
+				 #{bean.conveyorSpeed},
+			</if>
+			<if test="bean.flexibleRodSpeed!=null">
+				 #{bean.flexibleRodSpeed},
+			</if>
+			<if test="bean.crawlerSpeed!=null">
+				 #{bean.crawlerSpeed},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+			<if test="bean.isDeleted!=null">
+				 #{bean.isDeleted},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.HarvesterConfig">
+		 INSERT INTO harvester_config
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.configNo != null">
+				 config_no,
+			</if>
+			<if test="bean.harvestType != null">
+				 harvest_type,
+			</if>
+			<if test="bean.conveyorAngle != null">
+				 conveyor_angle,
+			</if>
+			<if test="bean.conveyorSpeed != null">
+				 conveyor_speed,
+			</if>
+			<if test="bean.flexibleRodSpeed != null">
+				 flexible_rod_speed,
+			</if>
+			<if test="bean.crawlerSpeed != null">
+				 crawler_speed,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+			<if test="bean.isDeleted != null">
+				 is_deleted,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.configNo!=null">
+				 #{bean.configNo},
+			</if>
+			<if test="bean.harvestType!=null">
+				 #{bean.harvestType},
+			</if>
+			<if test="bean.conveyorAngle!=null">
+				 #{bean.conveyorAngle},
+			</if>
+			<if test="bean.conveyorSpeed!=null">
+				 #{bean.conveyorSpeed},
+			</if>
+			<if test="bean.flexibleRodSpeed!=null">
+				 #{bean.flexibleRodSpeed},
+			</if>
+			<if test="bean.crawlerSpeed!=null">
+				 #{bean.crawlerSpeed},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+			<if test="bean.isDeleted!=null">
+				 #{bean.isDeleted},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.configNo!=null">
+				 config_no = VALUES(config_no),
+			</if>
+			<if test="bean.harvestType!=null">
+				 harvest_type = VALUES(harvest_type),
+			</if>
+			<if test="bean.conveyorAngle!=null">
+				 conveyor_angle = VALUES(conveyor_angle),
+			</if>
+			<if test="bean.conveyorSpeed!=null">
+				 conveyor_speed = VALUES(conveyor_speed),
+			</if>
+			<if test="bean.flexibleRodSpeed!=null">
+				 flexible_rod_speed = VALUES(flexible_rod_speed),
+			</if>
+			<if test="bean.crawlerSpeed!=null">
+				 crawler_speed = VALUES(crawler_speed),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+			<if test="bean.isDeleted!=null">
+				 is_deleted = VALUES(is_deleted),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.HarvesterConfig" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO harvester_config(
+			 config_no,
+			 harvest_type,
+			 conveyor_angle,
+			 conveyor_speed,
+			 flexible_rod_speed,
+			 crawler_speed,
+			 create_time,
+			 update_time,
+			 is_deleted
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.configNo},
+				 #{item.harvestType},
+				 #{item.conveyorAngle},
+				 #{item.conveyorSpeed},
+				 #{item.flexibleRodSpeed},
+				 #{item.crawlerSpeed},
+				 #{item.createTime},
+				 #{item.updateTime},
+				 #{item.isDeleted}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.HarvesterConfig">
+		 INSERT INTO harvester_config(
+			 config_no,
+			 harvest_type,
+			 conveyor_angle,
+			 conveyor_speed,
+			 flexible_rod_speed,
+			 crawler_speed,
+			 create_time,
+			 update_time,
+			 is_deleted
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.configNo},
+				 #{item.harvestType},
+				 #{item.conveyorAngle},
+				 #{item.conveyorSpeed},
+				 #{item.flexibleRodSpeed},
+				 #{item.crawlerSpeed},
+				 #{item.createTime},
+				 #{item.updateTime},
+				 #{item.isDeleted}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			config_no = VALUES(config_no),
+			harvest_type = VALUES(harvest_type),
+			conveyor_angle = VALUES(conveyor_angle),
+			conveyor_speed = VALUES(conveyor_speed),
+			flexible_rod_speed = VALUES(flexible_rod_speed),
+			crawler_speed = VALUES(crawler_speed),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time),
+			is_deleted = VALUES(is_deleted)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.HarvesterConfigQuery">
+		 UPDATE harvester_config h
+ 		 <set> 
+			<if test="bean.configNo != null">
+				 config_no = #{bean.configNo},
+			</if>
+			<if test="bean.harvestType != null">
+				 harvest_type = #{bean.harvestType},
+			</if>
+			<if test="bean.conveyorAngle != null">
+				 conveyor_angle = #{bean.conveyorAngle},
+			</if>
+			<if test="bean.conveyorSpeed != null">
+				 conveyor_speed = #{bean.conveyorSpeed},
+			</if>
+			<if test="bean.flexibleRodSpeed != null">
+				 flexible_rod_speed = #{bean.flexibleRodSpeed},
+			</if>
+			<if test="bean.crawlerSpeed != null">
+				 crawler_speed = #{bean.crawlerSpeed},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+			<if test="bean.isDeleted != null">
+				 is_deleted = #{bean.isDeleted},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete h from harvester_config h
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.HarvesterConfig">
+		 UPDATE harvester_config
+ 		 <set> 
+			<if test="bean.configNo != null">
+				 config_no = #{bean.configNo},
+			</if>
+			<if test="bean.harvestType != null">
+				 harvest_type = #{bean.harvestType},
+			</if>
+			<if test="bean.conveyorAngle != null">
+				 conveyor_angle = #{bean.conveyorAngle},
+			</if>
+			<if test="bean.conveyorSpeed != null">
+				 conveyor_speed = #{bean.conveyorSpeed},
+			</if>
+			<if test="bean.flexibleRodSpeed != null">
+				 flexible_rod_speed = #{bean.flexibleRodSpeed},
+			</if>
+			<if test="bean.crawlerSpeed != null">
+				 crawler_speed = #{bean.crawlerSpeed},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+			<if test="bean.isDeleted != null">
+				 is_deleted = #{bean.isDeleted},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from harvester_config where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from harvester_config h where id=#{id}
+	</select>
+
+</mapper>

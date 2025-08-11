@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.HarvestAnalysisMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.HarvestAnalysis">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--采收批次-->
+		<result column="harvest_batch" property="harvestBatch"  />
+		<!--设备编号-->
+		<result column="device_no" property="deviceNo"  />
+		<!--总采收量kg-->
+		<result column="total_harvest" property="totalHarvest"  />
+		<!--平均采收效率-->
+		<result column="avg_harvest_efficiency" property="avgHarvestEfficiency"  />
+		<!--故障次数-->
+		<result column="fault_count" property="faultCount"  />
+		<!--采收趋势 1上升 2平稳 3下降-->
+		<result column="harvest_trend" property="harvestTrend"  />
+		<!--产量区间 1高产 2中产 3低产-->
+		<result column="yield_interval" property="yieldInterval"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 h.id,h.harvest_batch,h.device_no,h.total_harvest,h.avg_harvest_efficiency,
+		 h.fault_count,h.harvest_trend,h.yield_interval,h.create_time,h.update_time
+		 
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  h.id = #{query.id}
+			</if>
+			<if test="query.harvestBatch != null and query.harvestBatch!=''">
+				 and  h.harvest_batch = #{query.harvestBatch}
+			</if>
+			<if test="query.deviceNo != null and query.deviceNo!=''">
+				 and  h.device_no = #{query.deviceNo}
+			</if>
+			<if test="query.totalHarvest != null">
+				 and  h.total_harvest = #{query.totalHarvest}
+			</if>
+			<if test="query.avgHarvestEfficiency != null">
+				 and  h.avg_harvest_efficiency = #{query.avgHarvestEfficiency}
+			</if>
+			<if test="query.faultCount != null">
+				 and  h.fault_count = #{query.faultCount}
+			</if>
+			<if test="query.harvestTrend != null">
+				 and  h.harvest_trend = #{query.harvestTrend}
+			</if>
+			<if test="query.yieldInterval != null">
+				 and  h.yield_interval = #{query.yieldInterval}
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  h.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  h.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.harvestBatchFuzzy!= null  and query.harvestBatchFuzzy!=''">
+				 and  h.harvest_batch like concat('%', #{query.harvestBatchFuzzy}, '%')
+			</if>
+			<if test="query.deviceNoFuzzy!= null  and query.deviceNoFuzzy!=''">
+				 and  h.device_no like concat('%', #{query.deviceNoFuzzy}, '%')
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  h.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  h.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  h.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  h.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM harvest_analysis h <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM harvest_analysis h <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.HarvestAnalysis">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO harvest_analysis
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestBatch != null">
+				 harvest_batch,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.totalHarvest != null">
+				 total_harvest,
+			</if>
+			<if test="bean.avgHarvestEfficiency != null">
+				 avg_harvest_efficiency,
+			</if>
+			<if test="bean.faultCount != null">
+				 fault_count,
+			</if>
+			<if test="bean.harvestTrend != null">
+				 harvest_trend,
+			</if>
+			<if test="bean.yieldInterval != null">
+				 yield_interval,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestBatch!=null">
+				 #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.totalHarvest!=null">
+				 #{bean.totalHarvest},
+			</if>
+			<if test="bean.avgHarvestEfficiency!=null">
+				 #{bean.avgHarvestEfficiency},
+			</if>
+			<if test="bean.faultCount!=null">
+				 #{bean.faultCount},
+			</if>
+			<if test="bean.harvestTrend!=null">
+				 #{bean.harvestTrend},
+			</if>
+			<if test="bean.yieldInterval!=null">
+				 #{bean.yieldInterval},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.HarvestAnalysis">
+		 INSERT INTO harvest_analysis
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.harvestBatch != null">
+				 harvest_batch,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.totalHarvest != null">
+				 total_harvest,
+			</if>
+			<if test="bean.avgHarvestEfficiency != null">
+				 avg_harvest_efficiency,
+			</if>
+			<if test="bean.faultCount != null">
+				 fault_count,
+			</if>
+			<if test="bean.harvestTrend != null">
+				 harvest_trend,
+			</if>
+			<if test="bean.yieldInterval != null">
+				 yield_interval,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.harvestBatch!=null">
+				 #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.totalHarvest!=null">
+				 #{bean.totalHarvest},
+			</if>
+			<if test="bean.avgHarvestEfficiency!=null">
+				 #{bean.avgHarvestEfficiency},
+			</if>
+			<if test="bean.faultCount!=null">
+				 #{bean.faultCount},
+			</if>
+			<if test="bean.harvestTrend!=null">
+				 #{bean.harvestTrend},
+			</if>
+			<if test="bean.yieldInterval!=null">
+				 #{bean.yieldInterval},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.harvestBatch!=null">
+				 harvest_batch = VALUES(harvest_batch),
+			</if>
+			<if test="bean.deviceNo!=null">
+				 device_no = VALUES(device_no),
+			</if>
+			<if test="bean.totalHarvest!=null">
+				 total_harvest = VALUES(total_harvest),
+			</if>
+			<if test="bean.avgHarvestEfficiency!=null">
+				 avg_harvest_efficiency = VALUES(avg_harvest_efficiency),
+			</if>
+			<if test="bean.faultCount!=null">
+				 fault_count = VALUES(fault_count),
+			</if>
+			<if test="bean.harvestTrend!=null">
+				 harvest_trend = VALUES(harvest_trend),
+			</if>
+			<if test="bean.yieldInterval!=null">
+				 yield_interval = VALUES(yield_interval),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.HarvestAnalysis" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO harvest_analysis(
+			 harvest_batch,
+			 device_no,
+			 total_harvest,
+			 avg_harvest_efficiency,
+			 fault_count,
+			 harvest_trend,
+			 yield_interval,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestBatch},
+				 #{item.deviceNo},
+				 #{item.totalHarvest},
+				 #{item.avgHarvestEfficiency},
+				 #{item.faultCount},
+				 #{item.harvestTrend},
+				 #{item.yieldInterval},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.HarvestAnalysis">
+		 INSERT INTO harvest_analysis(
+			 harvest_batch,
+			 device_no,
+			 total_harvest,
+			 avg_harvest_efficiency,
+			 fault_count,
+			 harvest_trend,
+			 yield_interval,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestBatch},
+				 #{item.deviceNo},
+				 #{item.totalHarvest},
+				 #{item.avgHarvestEfficiency},
+				 #{item.faultCount},
+				 #{item.harvestTrend},
+				 #{item.yieldInterval},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			harvest_batch = VALUES(harvest_batch),
+			device_no = VALUES(device_no),
+			total_harvest = VALUES(total_harvest),
+			avg_harvest_efficiency = VALUES(avg_harvest_efficiency),
+			fault_count = VALUES(fault_count),
+			harvest_trend = VALUES(harvest_trend),
+			yield_interval = VALUES(yield_interval),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.HarvestAnalysisQuery">
+		 UPDATE harvest_analysis h
+ 		 <set> 
+			<if test="bean.harvestBatch != null">
+				 harvest_batch = #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.totalHarvest != null">
+				 total_harvest = #{bean.totalHarvest},
+			</if>
+			<if test="bean.avgHarvestEfficiency != null">
+				 avg_harvest_efficiency = #{bean.avgHarvestEfficiency},
+			</if>
+			<if test="bean.faultCount != null">
+				 fault_count = #{bean.faultCount},
+			</if>
+			<if test="bean.harvestTrend != null">
+				 harvest_trend = #{bean.harvestTrend},
+			</if>
+			<if test="bean.yieldInterval != null">
+				 yield_interval = #{bean.yieldInterval},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete h from harvest_analysis h
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.HarvestAnalysis">
+		 UPDATE harvest_analysis
+ 		 <set> 
+			<if test="bean.harvestBatch != null">
+				 harvest_batch = #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.totalHarvest != null">
+				 total_harvest = #{bean.totalHarvest},
+			</if>
+			<if test="bean.avgHarvestEfficiency != null">
+				 avg_harvest_efficiency = #{bean.avgHarvestEfficiency},
+			</if>
+			<if test="bean.faultCount != null">
+				 fault_count = #{bean.faultCount},
+			</if>
+			<if test="bean.harvestTrend != null">
+				 harvest_trend = #{bean.harvestTrend},
+			</if>
+			<if test="bean.yieldInterval != null">
+				 yield_interval = #{bean.yieldInterval},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from harvest_analysis where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from harvest_analysis h where id=#{id}
+	</select>
+
+</mapper>

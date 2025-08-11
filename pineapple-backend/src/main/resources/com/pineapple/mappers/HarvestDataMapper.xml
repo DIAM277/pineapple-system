@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.HarvestDataMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.HarvestData">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--采收日期-->
+		<result column="harvest_date" property="harvestDate"  />
+		<!--采收批次-->
+		<result column="harvest_batch" property="harvestBatch"  />
+		<!--设备编号-->
+		<result column="device_no" property="deviceNo"  />
+		<!--采收数量-->
+		<result column="harvest_weight" property="harvestWeight"  />
+		<!--平均单果重-->
+		<result column="avg_fruit_weight" property="avgFruitWeight"  />
+		<!--采收时长-->
+		<result column="harvest_duration" property="harvestDuration"  />
+		<!--数据来源 1自动 2手动-->
+		<result column="data_source" property="dataSource"  />
+		<!--数据状态 1已上传 2已分析 3已完成-->
+		<result column="data_status" property="dataStatus"  />
+		<!--操作员-->
+		<result column="operator" property="operator"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 h.id,h.harvest_date,h.harvest_batch,h.device_no,h.harvest_weight,
+		 h.avg_fruit_weight,h.harvest_duration,h.data_source,h.data_status,h.operator,
+		 h.create_time,h.update_time
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  h.id = #{query.id}
+			</if>
+			<if test="query.harvestDate != null and query.harvestDate!=''">
+				 <![CDATA[ and  h.harvest_date=str_to_date(#{query.harvestDate}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.harvestBatch != null and query.harvestBatch!=''">
+				 and  h.harvest_batch = #{query.harvestBatch}
+			</if>
+			<if test="query.deviceNo != null and query.deviceNo!=''">
+				 and  h.device_no = #{query.deviceNo}
+			</if>
+			<if test="query.harvestWeight != null">
+				 and  h.harvest_weight = #{query.harvestWeight}
+			</if>
+			<if test="query.avgFruitWeight != null">
+				 and  h.avg_fruit_weight = #{query.avgFruitWeight}
+			</if>
+			<if test="query.harvestDuration != null">
+				 and  h.harvest_duration = #{query.harvestDuration}
+			</if>
+			<if test="query.dataSource != null">
+				 and  h.data_source = #{query.dataSource}
+			</if>
+			<if test="query.dataStatus != null">
+				 and  h.data_status = #{query.dataStatus}
+			</if>
+			<if test="query.operator != null and query.operator!=''">
+				 and  h.operator = #{query.operator}
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  h.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  h.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.harvestDateStart!= null and query.harvestDateStart!=''">
+				 <![CDATA[ and  h.harvest_date>=str_to_date(#{query.harvestDateStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.harvestDateEnd!= null and query.harvestDateEnd!=''">
+				 <![CDATA[ and  h.harvest_date< date_sub(str_to_date(#{query.harvestDateEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.harvestBatchFuzzy!= null  and query.harvestBatchFuzzy!=''">
+				 and  h.harvest_batch like concat('%', #{query.harvestBatchFuzzy}, '%')
+			</if>
+			<if test="query.deviceNoFuzzy!= null  and query.deviceNoFuzzy!=''">
+				 and  h.device_no like concat('%', #{query.deviceNoFuzzy}, '%')
+			</if>
+			<if test="query.operatorFuzzy!= null  and query.operatorFuzzy!=''">
+				 and  h.operator like concat('%', #{query.operatorFuzzy}, '%')
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  h.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  h.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  h.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  h.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM harvest_data h <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM harvest_data h <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.HarvestData">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO harvest_data
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestDate != null">
+				 harvest_date,
+			</if>
+			<if test="bean.harvestBatch != null">
+				 harvest_batch,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.harvestWeight != null">
+				 harvest_weight,
+			</if>
+			<if test="bean.avgFruitWeight != null">
+				 avg_fruit_weight,
+			</if>
+			<if test="bean.harvestDuration != null">
+				 harvest_duration,
+			</if>
+			<if test="bean.dataSource != null">
+				 data_source,
+			</if>
+			<if test="bean.dataStatus != null">
+				 data_status,
+			</if>
+			<if test="bean.operator != null">
+				 operator,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestDate!=null">
+				 #{bean.harvestDate},
+			</if>
+			<if test="bean.harvestBatch!=null">
+				 #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.harvestWeight!=null">
+				 #{bean.harvestWeight},
+			</if>
+			<if test="bean.avgFruitWeight!=null">
+				 #{bean.avgFruitWeight},
+			</if>
+			<if test="bean.harvestDuration!=null">
+				 #{bean.harvestDuration},
+			</if>
+			<if test="bean.dataSource!=null">
+				 #{bean.dataSource},
+			</if>
+			<if test="bean.dataStatus!=null">
+				 #{bean.dataStatus},
+			</if>
+			<if test="bean.operator!=null">
+				 #{bean.operator},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.HarvestData">
+		 INSERT INTO harvest_data
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.harvestDate != null">
+				 harvest_date,
+			</if>
+			<if test="bean.harvestBatch != null">
+				 harvest_batch,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.harvestWeight != null">
+				 harvest_weight,
+			</if>
+			<if test="bean.avgFruitWeight != null">
+				 avg_fruit_weight,
+			</if>
+			<if test="bean.harvestDuration != null">
+				 harvest_duration,
+			</if>
+			<if test="bean.dataSource != null">
+				 data_source,
+			</if>
+			<if test="bean.dataStatus != null">
+				 data_status,
+			</if>
+			<if test="bean.operator != null">
+				 operator,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.harvestDate!=null">
+				 #{bean.harvestDate},
+			</if>
+			<if test="bean.harvestBatch!=null">
+				 #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.harvestWeight!=null">
+				 #{bean.harvestWeight},
+			</if>
+			<if test="bean.avgFruitWeight!=null">
+				 #{bean.avgFruitWeight},
+			</if>
+			<if test="bean.harvestDuration!=null">
+				 #{bean.harvestDuration},
+			</if>
+			<if test="bean.dataSource!=null">
+				 #{bean.dataSource},
+			</if>
+			<if test="bean.dataStatus!=null">
+				 #{bean.dataStatus},
+			</if>
+			<if test="bean.operator!=null">
+				 #{bean.operator},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.harvestDate!=null">
+				 harvest_date = VALUES(harvest_date),
+			</if>
+			<if test="bean.harvestBatch!=null">
+				 harvest_batch = VALUES(harvest_batch),
+			</if>
+			<if test="bean.deviceNo!=null">
+				 device_no = VALUES(device_no),
+			</if>
+			<if test="bean.harvestWeight!=null">
+				 harvest_weight = VALUES(harvest_weight),
+			</if>
+			<if test="bean.avgFruitWeight!=null">
+				 avg_fruit_weight = VALUES(avg_fruit_weight),
+			</if>
+			<if test="bean.harvestDuration!=null">
+				 harvest_duration = VALUES(harvest_duration),
+			</if>
+			<if test="bean.dataSource!=null">
+				 data_source = VALUES(data_source),
+			</if>
+			<if test="bean.dataStatus!=null">
+				 data_status = VALUES(data_status),
+			</if>
+			<if test="bean.operator!=null">
+				 operator = VALUES(operator),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.HarvestData" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO harvest_data(
+			 harvest_date,
+			 harvest_batch,
+			 device_no,
+			 harvest_weight,
+			 avg_fruit_weight,
+			 harvest_duration,
+			 data_source,
+			 data_status,
+			 operator,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestDate},
+				 #{item.harvestBatch},
+				 #{item.deviceNo},
+				 #{item.harvestWeight},
+				 #{item.avgFruitWeight},
+				 #{item.harvestDuration},
+				 #{item.dataSource},
+				 #{item.dataStatus},
+				 #{item.operator},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.HarvestData">
+		 INSERT INTO harvest_data(
+			 harvest_date,
+			 harvest_batch,
+			 device_no,
+			 harvest_weight,
+			 avg_fruit_weight,
+			 harvest_duration,
+			 data_source,
+			 data_status,
+			 operator,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestDate},
+				 #{item.harvestBatch},
+				 #{item.deviceNo},
+				 #{item.harvestWeight},
+				 #{item.avgFruitWeight},
+				 #{item.harvestDuration},
+				 #{item.dataSource},
+				 #{item.dataStatus},
+				 #{item.operator},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			harvest_date = VALUES(harvest_date),
+			harvest_batch = VALUES(harvest_batch),
+			device_no = VALUES(device_no),
+			harvest_weight = VALUES(harvest_weight),
+			avg_fruit_weight = VALUES(avg_fruit_weight),
+			harvest_duration = VALUES(harvest_duration),
+			data_source = VALUES(data_source),
+			data_status = VALUES(data_status),
+			operator = VALUES(operator),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.HarvestDataQuery">
+		 UPDATE harvest_data h
+ 		 <set> 
+			<if test="bean.harvestDate != null">
+				 harvest_date = #{bean.harvestDate},
+			</if>
+			<if test="bean.harvestBatch != null">
+				 harvest_batch = #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.harvestWeight != null">
+				 harvest_weight = #{bean.harvestWeight},
+			</if>
+			<if test="bean.avgFruitWeight != null">
+				 avg_fruit_weight = #{bean.avgFruitWeight},
+			</if>
+			<if test="bean.harvestDuration != null">
+				 harvest_duration = #{bean.harvestDuration},
+			</if>
+			<if test="bean.dataSource != null">
+				 data_source = #{bean.dataSource},
+			</if>
+			<if test="bean.dataStatus != null">
+				 data_status = #{bean.dataStatus},
+			</if>
+			<if test="bean.operator != null">
+				 operator = #{bean.operator},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete h from harvest_data h
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.HarvestData">
+		 UPDATE harvest_data
+ 		 <set> 
+			<if test="bean.harvestDate != null">
+				 harvest_date = #{bean.harvestDate},
+			</if>
+			<if test="bean.harvestBatch != null">
+				 harvest_batch = #{bean.harvestBatch},
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.harvestWeight != null">
+				 harvest_weight = #{bean.harvestWeight},
+			</if>
+			<if test="bean.avgFruitWeight != null">
+				 avg_fruit_weight = #{bean.avgFruitWeight},
+			</if>
+			<if test="bean.harvestDuration != null">
+				 harvest_duration = #{bean.harvestDuration},
+			</if>
+			<if test="bean.dataSource != null">
+				 data_source = #{bean.dataSource},
+			</if>
+			<if test="bean.dataStatus != null">
+				 data_status = #{bean.dataStatus},
+			</if>
+			<if test="bean.operator != null">
+				 operator = #{bean.operator},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from harvest_data where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from harvest_data h where id=#{id}
+	</select>
+
+</mapper>
