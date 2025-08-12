@@ -81,4 +81,12 @@ public class HarvesterConfigController extends ABaseController{
 		harvesterConfigService.deleteHarvesterConfigById(id);
 		return getSuccessResponseVO(null);
 	}
+
+	// 根据采收类名搜索（支持模糊搜索）
+	@RequestMapping("/searchByType")
+	public ResponseVO searchByName(String type) {
+		HarvesterConfigQuery query = new HarvesterConfigQuery();
+		query.setHarvestTypeFuzzy(type);
+		return getSuccessResponseVO(harvesterConfigService.findListByParam(query));
+	}
 }
