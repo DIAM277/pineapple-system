@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.HarvestEffectMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.HarvestEffect">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--采收类名-->
+		<result column="harvest_type" property="harvestType"  />
+		<!--植株总数-->
+		<result column="plant_total" property="plantTotal"  />
+		<!--成功植株数量-->
+		<result column="success_feed" property="successFeed"  />
+		<!--采摘成功率-->
+		<result column="pick_success_rate" property="pickSuccessRate"  />
+		<!--输送植株总数-->
+		<result column="conveyor_total" property="conveyorTotal"  />
+		<!--成功输送植株数-->
+		<result column="success_conveyor" property="successConveyor"  />
+		<!--输送成功率-->
+		<result column="conveyor_success_rate" property="conveyorSuccessRate"  />
+		<!--损伤植株数-->
+		<result column="damage_total" property="damageTotal"  />
+		<!--成功采运植株数-->
+		<result column="success_transport" property="successTransport"  />
+		<!--采损比率-->
+		<result column="harvest_damage_rate" property="harvestDamageRate"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 h.id,h.harvest_type,h.plant_total,h.success_feed,h.pick_success_rate,
+		 h.conveyor_total,h.success_conveyor,h.conveyor_success_rate,h.damage_total,h.success_transport,
+		 h.harvest_damage_rate,h.create_time,h.update_time
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  h.id = #{query.id}
+			</if>
+			<if test="query.harvestType != null and query.harvestType!=''">
+				 and  h.harvest_type = #{query.harvestType}
+			</if>
+			<if test="query.plantTotal != null">
+				 and  h.plant_total = #{query.plantTotal}
+			</if>
+			<if test="query.successFeed != null">
+				 and  h.success_feed = #{query.successFeed}
+			</if>
+			<if test="query.pickSuccessRate != null">
+				 and  h.pick_success_rate = #{query.pickSuccessRate}
+			</if>
+			<if test="query.conveyorTotal != null">
+				 and  h.conveyor_total = #{query.conveyorTotal}
+			</if>
+			<if test="query.successConveyor != null">
+				 and  h.success_conveyor = #{query.successConveyor}
+			</if>
+			<if test="query.conveyorSuccessRate != null">
+				 and  h.conveyor_success_rate = #{query.conveyorSuccessRate}
+			</if>
+			<if test="query.damageTotal != null">
+				 and  h.damage_total = #{query.damageTotal}
+			</if>
+			<if test="query.successTransport != null">
+				 and  h.success_transport = #{query.successTransport}
+			</if>
+			<if test="query.harvestDamageRate != null">
+				 and  h.harvest_damage_rate = #{query.harvestDamageRate}
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  h.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  h.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.harvestTypeFuzzy!= null  and query.harvestTypeFuzzy!=''">
+				 and  h.harvest_type like concat('%', #{query.harvestTypeFuzzy}, '%')
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  h.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  h.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  h.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  h.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM harvest_effect h <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM harvest_effect h <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.HarvestEffect">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO harvest_effect
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestType != null">
+				 harvest_type,
+			</if>
+			<if test="bean.plantTotal != null">
+				 plant_total,
+			</if>
+			<if test="bean.successFeed != null">
+				 success_feed,
+			</if>
+			<if test="bean.pickSuccessRate != null">
+				 pick_success_rate,
+			</if>
+			<if test="bean.conveyorTotal != null">
+				 conveyor_total,
+			</if>
+			<if test="bean.successConveyor != null">
+				 success_conveyor,
+			</if>
+			<if test="bean.conveyorSuccessRate != null">
+				 conveyor_success_rate,
+			</if>
+			<if test="bean.damageTotal != null">
+				 damage_total,
+			</if>
+			<if test="bean.successTransport != null">
+				 success_transport,
+			</if>
+			<if test="bean.harvestDamageRate != null">
+				 harvest_damage_rate,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.harvestType!=null">
+				 #{bean.harvestType},
+			</if>
+			<if test="bean.plantTotal!=null">
+				 #{bean.plantTotal},
+			</if>
+			<if test="bean.successFeed!=null">
+				 #{bean.successFeed},
+			</if>
+			<if test="bean.pickSuccessRate!=null">
+				 #{bean.pickSuccessRate},
+			</if>
+			<if test="bean.conveyorTotal!=null">
+				 #{bean.conveyorTotal},
+			</if>
+			<if test="bean.successConveyor!=null">
+				 #{bean.successConveyor},
+			</if>
+			<if test="bean.conveyorSuccessRate!=null">
+				 #{bean.conveyorSuccessRate},
+			</if>
+			<if test="bean.damageTotal!=null">
+				 #{bean.damageTotal},
+			</if>
+			<if test="bean.successTransport!=null">
+				 #{bean.successTransport},
+			</if>
+			<if test="bean.harvestDamageRate!=null">
+				 #{bean.harvestDamageRate},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.HarvestEffect">
+		 INSERT INTO harvest_effect
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.harvestType != null">
+				 harvest_type,
+			</if>
+			<if test="bean.plantTotal != null">
+				 plant_total,
+			</if>
+			<if test="bean.successFeed != null">
+				 success_feed,
+			</if>
+			<if test="bean.pickSuccessRate != null">
+				 pick_success_rate,
+			</if>
+			<if test="bean.conveyorTotal != null">
+				 conveyor_total,
+			</if>
+			<if test="bean.successConveyor != null">
+				 success_conveyor,
+			</if>
+			<if test="bean.conveyorSuccessRate != null">
+				 conveyor_success_rate,
+			</if>
+			<if test="bean.damageTotal != null">
+				 damage_total,
+			</if>
+			<if test="bean.successTransport != null">
+				 success_transport,
+			</if>
+			<if test="bean.harvestDamageRate != null">
+				 harvest_damage_rate,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.harvestType!=null">
+				 #{bean.harvestType},
+			</if>
+			<if test="bean.plantTotal!=null">
+				 #{bean.plantTotal},
+			</if>
+			<if test="bean.successFeed!=null">
+				 #{bean.successFeed},
+			</if>
+			<if test="bean.pickSuccessRate!=null">
+				 #{bean.pickSuccessRate},
+			</if>
+			<if test="bean.conveyorTotal!=null">
+				 #{bean.conveyorTotal},
+			</if>
+			<if test="bean.successConveyor!=null">
+				 #{bean.successConveyor},
+			</if>
+			<if test="bean.conveyorSuccessRate!=null">
+				 #{bean.conveyorSuccessRate},
+			</if>
+			<if test="bean.damageTotal!=null">
+				 #{bean.damageTotal},
+			</if>
+			<if test="bean.successTransport!=null">
+				 #{bean.successTransport},
+			</if>
+			<if test="bean.harvestDamageRate!=null">
+				 #{bean.harvestDamageRate},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.harvestType!=null">
+				 harvest_type = VALUES(harvest_type),
+			</if>
+			<if test="bean.plantTotal!=null">
+				 plant_total = VALUES(plant_total),
+			</if>
+			<if test="bean.successFeed!=null">
+				 success_feed = VALUES(success_feed),
+			</if>
+			<if test="bean.pickSuccessRate!=null">
+				 pick_success_rate = VALUES(pick_success_rate),
+			</if>
+			<if test="bean.conveyorTotal!=null">
+				 conveyor_total = VALUES(conveyor_total),
+			</if>
+			<if test="bean.successConveyor!=null">
+				 success_conveyor = VALUES(success_conveyor),
+			</if>
+			<if test="bean.conveyorSuccessRate!=null">
+				 conveyor_success_rate = VALUES(conveyor_success_rate),
+			</if>
+			<if test="bean.damageTotal!=null">
+				 damage_total = VALUES(damage_total),
+			</if>
+			<if test="bean.successTransport!=null">
+				 success_transport = VALUES(success_transport),
+			</if>
+			<if test="bean.harvestDamageRate!=null">
+				 harvest_damage_rate = VALUES(harvest_damage_rate),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.HarvestEffect" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO harvest_effect(
+			 harvest_type,
+			 plant_total,
+			 success_feed,
+			 pick_success_rate,
+			 conveyor_total,
+			 success_conveyor,
+			 conveyor_success_rate,
+			 damage_total,
+			 success_transport,
+			 harvest_damage_rate,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestType},
+				 #{item.plantTotal},
+				 #{item.successFeed},
+				 #{item.pickSuccessRate},
+				 #{item.conveyorTotal},
+				 #{item.successConveyor},
+				 #{item.conveyorSuccessRate},
+				 #{item.damageTotal},
+				 #{item.successTransport},
+				 #{item.harvestDamageRate},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.HarvestEffect">
+		 INSERT INTO harvest_effect(
+			 harvest_type,
+			 plant_total,
+			 success_feed,
+			 pick_success_rate,
+			 conveyor_total,
+			 success_conveyor,
+			 conveyor_success_rate,
+			 damage_total,
+			 success_transport,
+			 harvest_damage_rate,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.harvestType},
+				 #{item.plantTotal},
+				 #{item.successFeed},
+				 #{item.pickSuccessRate},
+				 #{item.conveyorTotal},
+				 #{item.successConveyor},
+				 #{item.conveyorSuccessRate},
+				 #{item.damageTotal},
+				 #{item.successTransport},
+				 #{item.harvestDamageRate},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			harvest_type = VALUES(harvest_type),
+			plant_total = VALUES(plant_total),
+			success_feed = VALUES(success_feed),
+			pick_success_rate = VALUES(pick_success_rate),
+			conveyor_total = VALUES(conveyor_total),
+			success_conveyor = VALUES(success_conveyor),
+			conveyor_success_rate = VALUES(conveyor_success_rate),
+			damage_total = VALUES(damage_total),
+			success_transport = VALUES(success_transport),
+			harvest_damage_rate = VALUES(harvest_damage_rate),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.HarvestEffectQuery">
+		 UPDATE harvest_effect h
+ 		 <set> 
+			<if test="bean.harvestType != null">
+				 harvest_type = #{bean.harvestType},
+			</if>
+			<if test="bean.plantTotal != null">
+				 plant_total = #{bean.plantTotal},
+			</if>
+			<if test="bean.successFeed != null">
+				 success_feed = #{bean.successFeed},
+			</if>
+			<if test="bean.pickSuccessRate != null">
+				 pick_success_rate = #{bean.pickSuccessRate},
+			</if>
+			<if test="bean.conveyorTotal != null">
+				 conveyor_total = #{bean.conveyorTotal},
+			</if>
+			<if test="bean.successConveyor != null">
+				 success_conveyor = #{bean.successConveyor},
+			</if>
+			<if test="bean.conveyorSuccessRate != null">
+				 conveyor_success_rate = #{bean.conveyorSuccessRate},
+			</if>
+			<if test="bean.damageTotal != null">
+				 damage_total = #{bean.damageTotal},
+			</if>
+			<if test="bean.successTransport != null">
+				 success_transport = #{bean.successTransport},
+			</if>
+			<if test="bean.harvestDamageRate != null">
+				 harvest_damage_rate = #{bean.harvestDamageRate},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete h from harvest_effect h
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.HarvestEffect">
+		 UPDATE harvest_effect
+ 		 <set> 
+			<if test="bean.harvestType != null">
+				 harvest_type = #{bean.harvestType},
+			</if>
+			<if test="bean.plantTotal != null">
+				 plant_total = #{bean.plantTotal},
+			</if>
+			<if test="bean.successFeed != null">
+				 success_feed = #{bean.successFeed},
+			</if>
+			<if test="bean.pickSuccessRate != null">
+				 pick_success_rate = #{bean.pickSuccessRate},
+			</if>
+			<if test="bean.conveyorTotal != null">
+				 conveyor_total = #{bean.conveyorTotal},
+			</if>
+			<if test="bean.successConveyor != null">
+				 success_conveyor = #{bean.successConveyor},
+			</if>
+			<if test="bean.conveyorSuccessRate != null">
+				 conveyor_success_rate = #{bean.conveyorSuccessRate},
+			</if>
+			<if test="bean.damageTotal != null">
+				 damage_total = #{bean.damageTotal},
+			</if>
+			<if test="bean.successTransport != null">
+				 success_transport = #{bean.successTransport},
+			</if>
+			<if test="bean.harvestDamageRate != null">
+				 harvest_damage_rate = #{bean.harvestDamageRate},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from harvest_effect where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from harvest_effect h where id=#{id}
+	</select>
+
+</mapper>

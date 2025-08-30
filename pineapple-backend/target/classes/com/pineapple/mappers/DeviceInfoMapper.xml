@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.DeviceInfoMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.DeviceInfo">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--设备编号-->
+		<result column="device_no" property="deviceNo"  />
+		<!--设备名称-->
+		<result column="device_name" property="deviceName"  />
+		<!--在线状态 1在线 0离线-->
+		<result column="online_status" property="onlineStatus"  />
+		<!--运行状态 0空闲 1工作 2维护 3故障-->
+		<result column="running_status" property="runningStatus"  />
+		<!--电量-->
+		<result column="battery" property="battery"  />
+		<!--油耗量-->
+		<result column="oil_consumption" property="oilConsumption"  />
+		<!--工作时长-->
+		<result column="work_duration" property="workDuration"  />
+		<!--最后上线时间-->
+		<result column="last_online_time" property="lastOnlineTime"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 d.id,d.device_no,d.device_name,d.online_status,d.running_status,
+		 d.battery,d.oil_consumption,d.work_duration,d.last_online_time,d.create_time,
+		 d.update_time
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  d.id = #{query.id}
+			</if>
+			<if test="query.deviceNo != null and query.deviceNo!=''">
+				 and  d.device_no = #{query.deviceNo}
+			</if>
+			<if test="query.deviceName != null and query.deviceName!=''">
+				 and  d.device_name = #{query.deviceName}
+			</if>
+			<if test="query.onlineStatus != null">
+				 and  d.online_status = #{query.onlineStatus}
+			</if>
+			<if test="query.runningStatus != null">
+				 and  d.running_status = #{query.runningStatus}
+			</if>
+			<if test="query.battery != null">
+				 and  d.battery = #{query.battery}
+			</if>
+			<if test="query.oilConsumption != null">
+				 and  d.oil_consumption = #{query.oilConsumption}
+			</if>
+			<if test="query.workDuration != null">
+				 and  d.work_duration = #{query.workDuration}
+			</if>
+			<if test="query.lastOnlineTime != null and query.lastOnlineTime!=''">
+				 <![CDATA[ and  d.last_online_time=str_to_date(#{query.lastOnlineTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  d.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  d.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.deviceNoFuzzy!= null  and query.deviceNoFuzzy!=''">
+				 and  d.device_no like concat('%', #{query.deviceNoFuzzy}, '%')
+			</if>
+			<if test="query.deviceNameFuzzy!= null  and query.deviceNameFuzzy!=''">
+				 and  d.device_name like concat('%', #{query.deviceNameFuzzy}, '%')
+			</if>
+			<if test="query.lastOnlineTimeStart!= null and query.lastOnlineTimeStart!=''">
+				 <![CDATA[ and  d.last_online_time>=str_to_date(#{query.lastOnlineTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.lastOnlineTimeEnd!= null and query.lastOnlineTimeEnd!=''">
+				 <![CDATA[ and  d.last_online_time< date_sub(str_to_date(#{query.lastOnlineTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  d.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  d.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  d.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  d.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM device_info d <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM device_info d <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.DeviceInfo">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO device_info
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name,
+			</if>
+			<if test="bean.onlineStatus != null">
+				 online_status,
+			</if>
+			<if test="bean.runningStatus != null">
+				 running_status,
+			</if>
+			<if test="bean.battery != null">
+				 battery,
+			</if>
+			<if test="bean.oilConsumption != null">
+				 oil_consumption,
+			</if>
+			<if test="bean.workDuration != null">
+				 work_duration,
+			</if>
+			<if test="bean.lastOnlineTime != null">
+				 last_online_time,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName!=null">
+				 #{bean.deviceName},
+			</if>
+			<if test="bean.onlineStatus!=null">
+				 #{bean.onlineStatus},
+			</if>
+			<if test="bean.runningStatus!=null">
+				 #{bean.runningStatus},
+			</if>
+			<if test="bean.battery!=null">
+				 #{bean.battery},
+			</if>
+			<if test="bean.oilConsumption!=null">
+				 #{bean.oilConsumption},
+			</if>
+			<if test="bean.workDuration!=null">
+				 #{bean.workDuration},
+			</if>
+			<if test="bean.lastOnlineTime!=null">
+				 #{bean.lastOnlineTime},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.DeviceInfo">
+		 INSERT INTO device_info
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name,
+			</if>
+			<if test="bean.onlineStatus != null">
+				 online_status,
+			</if>
+			<if test="bean.runningStatus != null">
+				 running_status,
+			</if>
+			<if test="bean.battery != null">
+				 battery,
+			</if>
+			<if test="bean.oilConsumption != null">
+				 oil_consumption,
+			</if>
+			<if test="bean.workDuration != null">
+				 work_duration,
+			</if>
+			<if test="bean.lastOnlineTime != null">
+				 last_online_time,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName!=null">
+				 #{bean.deviceName},
+			</if>
+			<if test="bean.onlineStatus!=null">
+				 #{bean.onlineStatus},
+			</if>
+			<if test="bean.runningStatus!=null">
+				 #{bean.runningStatus},
+			</if>
+			<if test="bean.battery!=null">
+				 #{bean.battery},
+			</if>
+			<if test="bean.oilConsumption!=null">
+				 #{bean.oilConsumption},
+			</if>
+			<if test="bean.workDuration!=null">
+				 #{bean.workDuration},
+			</if>
+			<if test="bean.lastOnlineTime!=null">
+				 #{bean.lastOnlineTime},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.deviceNo!=null">
+				 device_no = VALUES(device_no),
+			</if>
+			<if test="bean.deviceName!=null">
+				 device_name = VALUES(device_name),
+			</if>
+			<if test="bean.onlineStatus!=null">
+				 online_status = VALUES(online_status),
+			</if>
+			<if test="bean.runningStatus!=null">
+				 running_status = VALUES(running_status),
+			</if>
+			<if test="bean.battery!=null">
+				 battery = VALUES(battery),
+			</if>
+			<if test="bean.oilConsumption!=null">
+				 oil_consumption = VALUES(oil_consumption),
+			</if>
+			<if test="bean.workDuration!=null">
+				 work_duration = VALUES(work_duration),
+			</if>
+			<if test="bean.lastOnlineTime!=null">
+				 last_online_time = VALUES(last_online_time),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.DeviceInfo" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO device_info(
+			 device_no,
+			 device_name,
+			 online_status,
+			 running_status,
+			 battery,
+			 oil_consumption,
+			 work_duration,
+			 last_online_time,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.deviceNo},
+				 #{item.deviceName},
+				 #{item.onlineStatus},
+				 #{item.runningStatus},
+				 #{item.battery},
+				 #{item.oilConsumption},
+				 #{item.workDuration},
+				 #{item.lastOnlineTime},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.DeviceInfo">
+		 INSERT INTO device_info(
+			 device_no,
+			 device_name,
+			 online_status,
+			 running_status,
+			 battery,
+			 oil_consumption,
+			 work_duration,
+			 last_online_time,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.deviceNo},
+				 #{item.deviceName},
+				 #{item.onlineStatus},
+				 #{item.runningStatus},
+				 #{item.battery},
+				 #{item.oilConsumption},
+				 #{item.workDuration},
+				 #{item.lastOnlineTime},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			device_no = VALUES(device_no),
+			device_name = VALUES(device_name),
+			online_status = VALUES(online_status),
+			running_status = VALUES(running_status),
+			battery = VALUES(battery),
+			oil_consumption = VALUES(oil_consumption),
+			work_duration = VALUES(work_duration),
+			last_online_time = VALUES(last_online_time),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.DeviceInfoQuery">
+		 UPDATE device_info d
+ 		 <set> 
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name = #{bean.deviceName},
+			</if>
+			<if test="bean.onlineStatus != null">
+				 online_status = #{bean.onlineStatus},
+			</if>
+			<if test="bean.runningStatus != null">
+				 running_status = #{bean.runningStatus},
+			</if>
+			<if test="bean.battery != null">
+				 battery = #{bean.battery},
+			</if>
+			<if test="bean.oilConsumption != null">
+				 oil_consumption = #{bean.oilConsumption},
+			</if>
+			<if test="bean.workDuration != null">
+				 work_duration = #{bean.workDuration},
+			</if>
+			<if test="bean.lastOnlineTime != null">
+				 last_online_time = #{bean.lastOnlineTime},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete d from device_info d
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.DeviceInfo">
+		 UPDATE device_info
+ 		 <set> 
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name = #{bean.deviceName},
+			</if>
+			<if test="bean.onlineStatus != null">
+				 online_status = #{bean.onlineStatus},
+			</if>
+			<if test="bean.runningStatus != null">
+				 running_status = #{bean.runningStatus},
+			</if>
+			<if test="bean.battery != null">
+				 battery = #{bean.battery},
+			</if>
+			<if test="bean.oilConsumption != null">
+				 oil_consumption = #{bean.oilConsumption},
+			</if>
+			<if test="bean.workDuration != null">
+				 work_duration = #{bean.workDuration},
+			</if>
+			<if test="bean.lastOnlineTime != null">
+				 last_online_time = #{bean.lastOnlineTime},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from device_info where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from device_info d where id=#{id}
+	</select>
+
+</mapper>

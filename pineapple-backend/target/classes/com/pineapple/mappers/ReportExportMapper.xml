@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.ReportExportMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.ReportExport">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--报表编号-->
+		<result column="report_no" property="reportNo"  />
+		<!--报表名称-->
+		<result column="report_name" property="reportName"  />
+		<!--报表类型 1采收日报 2采收周报 3采收月报 4设备状态报表 5故障统计报表 6产量统计报表 7效率分析报表 8自定义报表-->
+		<result column="report_type" property="reportType"  />
+		<!--导出人-->
+		<result column="exporter" property="exporter"  />
+		<!--数据范围 1全部数据 2选中数据 3自定义范围-->
+		<result column="data_scope" property="dataScope"  />
+		<!--导出状态 1已导出 2导出失败-->
+		<result column="export_status" property="exportStatus"  />
+		<!--导出格式 1.PDF 2.Excel 3.CSV 4.Word-->
+		<result column="export_format" property="exportFormat"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--导出时间-->
+		<result column="export_time" property="exportTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 r.id,r.report_no,r.report_name,r.report_type,r.exporter,
+		 r.data_scope,r.export_status,r.export_format,r.create_time,r.export_time
+		 
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  r.id = #{query.id}
+			</if>
+			<if test="query.reportNo != null and query.reportNo!=''">
+				 and  r.report_no = #{query.reportNo}
+			</if>
+			<if test="query.reportName != null and query.reportName!=''">
+				 and  r.report_name = #{query.reportName}
+			</if>
+			<if test="query.reportType != null">
+				 and  r.report_type = #{query.reportType}
+			</if>
+			<if test="query.exporter != null and query.exporter!=''">
+				 and  r.exporter = #{query.exporter}
+			</if>
+			<if test="query.dataScope != null">
+				 and  r.data_scope = #{query.dataScope}
+			</if>
+			<if test="query.exportStatus != null">
+				 and  r.export_status = #{query.exportStatus}
+			</if>
+			<if test="query.exportFormat != null">
+				 and  r.export_format = #{query.exportFormat}
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  r.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.exportTime != null and query.exportTime!=''">
+				 <![CDATA[ and  r.export_time=str_to_date(#{query.exportTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.reportNoFuzzy!= null  and query.reportNoFuzzy!=''">
+				 and  r.report_no like concat('%', #{query.reportNoFuzzy}, '%')
+			</if>
+			<if test="query.reportNameFuzzy!= null  and query.reportNameFuzzy!=''">
+				 and  r.report_name like concat('%', #{query.reportNameFuzzy}, '%')
+			</if>
+			<if test="query.exporterFuzzy!= null  and query.exporterFuzzy!=''">
+				 and  r.exporter like concat('%', #{query.exporterFuzzy}, '%')
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  r.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  r.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.exportTimeStart!= null and query.exportTimeStart!=''">
+				 <![CDATA[ and  r.export_time>=str_to_date(#{query.exportTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.exportTimeEnd!= null and query.exportTimeEnd!=''">
+				 <![CDATA[ and  r.export_time< date_sub(str_to_date(#{query.exportTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM report_export r <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM report_export r <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.ReportExport">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO report_export
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.reportNo != null">
+				 report_no,
+			</if>
+			<if test="bean.reportName != null">
+				 report_name,
+			</if>
+			<if test="bean.reportType != null">
+				 report_type,
+			</if>
+			<if test="bean.exporter != null">
+				 exporter,
+			</if>
+			<if test="bean.dataScope != null">
+				 data_scope,
+			</if>
+			<if test="bean.exportStatus != null">
+				 export_status,
+			</if>
+			<if test="bean.exportFormat != null">
+				 export_format,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.exportTime != null">
+				 export_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.reportNo!=null">
+				 #{bean.reportNo},
+			</if>
+			<if test="bean.reportName!=null">
+				 #{bean.reportName},
+			</if>
+			<if test="bean.reportType!=null">
+				 #{bean.reportType},
+			</if>
+			<if test="bean.exporter!=null">
+				 #{bean.exporter},
+			</if>
+			<if test="bean.dataScope!=null">
+				 #{bean.dataScope},
+			</if>
+			<if test="bean.exportStatus!=null">
+				 #{bean.exportStatus},
+			</if>
+			<if test="bean.exportFormat!=null">
+				 #{bean.exportFormat},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.exportTime!=null">
+				 #{bean.exportTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.ReportExport">
+		 INSERT INTO report_export
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.reportNo != null">
+				 report_no,
+			</if>
+			<if test="bean.reportName != null">
+				 report_name,
+			</if>
+			<if test="bean.reportType != null">
+				 report_type,
+			</if>
+			<if test="bean.exporter != null">
+				 exporter,
+			</if>
+			<if test="bean.dataScope != null">
+				 data_scope,
+			</if>
+			<if test="bean.exportStatus != null">
+				 export_status,
+			</if>
+			<if test="bean.exportFormat != null">
+				 export_format,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.exportTime != null">
+				 export_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.reportNo!=null">
+				 #{bean.reportNo},
+			</if>
+			<if test="bean.reportName!=null">
+				 #{bean.reportName},
+			</if>
+			<if test="bean.reportType!=null">
+				 #{bean.reportType},
+			</if>
+			<if test="bean.exporter!=null">
+				 #{bean.exporter},
+			</if>
+			<if test="bean.dataScope!=null">
+				 #{bean.dataScope},
+			</if>
+			<if test="bean.exportStatus!=null">
+				 #{bean.exportStatus},
+			</if>
+			<if test="bean.exportFormat!=null">
+				 #{bean.exportFormat},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.exportTime!=null">
+				 #{bean.exportTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.reportNo!=null">
+				 report_no = VALUES(report_no),
+			</if>
+			<if test="bean.reportName!=null">
+				 report_name = VALUES(report_name),
+			</if>
+			<if test="bean.reportType!=null">
+				 report_type = VALUES(report_type),
+			</if>
+			<if test="bean.exporter!=null">
+				 exporter = VALUES(exporter),
+			</if>
+			<if test="bean.dataScope!=null">
+				 data_scope = VALUES(data_scope),
+			</if>
+			<if test="bean.exportStatus!=null">
+				 export_status = VALUES(export_status),
+			</if>
+			<if test="bean.exportFormat!=null">
+				 export_format = VALUES(export_format),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.exportTime!=null">
+				 export_time = VALUES(export_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.ReportExport" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO report_export(
+			 report_no,
+			 report_name,
+			 report_type,
+			 exporter,
+			 data_scope,
+			 export_status,
+			 export_format,
+			 create_time,
+			 export_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.reportNo},
+				 #{item.reportName},
+				 #{item.reportType},
+				 #{item.exporter},
+				 #{item.dataScope},
+				 #{item.exportStatus},
+				 #{item.exportFormat},
+				 #{item.createTime},
+				 #{item.exportTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.ReportExport">
+		 INSERT INTO report_export(
+			 report_no,
+			 report_name,
+			 report_type,
+			 exporter,
+			 data_scope,
+			 export_status,
+			 export_format,
+			 create_time,
+			 export_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.reportNo},
+				 #{item.reportName},
+				 #{item.reportType},
+				 #{item.exporter},
+				 #{item.dataScope},
+				 #{item.exportStatus},
+				 #{item.exportFormat},
+				 #{item.createTime},
+				 #{item.exportTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			report_no = VALUES(report_no),
+			report_name = VALUES(report_name),
+			report_type = VALUES(report_type),
+			exporter = VALUES(exporter),
+			data_scope = VALUES(data_scope),
+			export_status = VALUES(export_status),
+			export_format = VALUES(export_format),
+			create_time = VALUES(create_time),
+			export_time = VALUES(export_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.ReportExportQuery">
+		 UPDATE report_export r
+ 		 <set> 
+			<if test="bean.reportNo != null">
+				 report_no = #{bean.reportNo},
+			</if>
+			<if test="bean.reportName != null">
+				 report_name = #{bean.reportName},
+			</if>
+			<if test="bean.reportType != null">
+				 report_type = #{bean.reportType},
+			</if>
+			<if test="bean.exporter != null">
+				 exporter = #{bean.exporter},
+			</if>
+			<if test="bean.dataScope != null">
+				 data_scope = #{bean.dataScope},
+			</if>
+			<if test="bean.exportStatus != null">
+				 export_status = #{bean.exportStatus},
+			</if>
+			<if test="bean.exportFormat != null">
+				 export_format = #{bean.exportFormat},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.exportTime != null">
+				 export_time = #{bean.exportTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete r from report_export r
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.ReportExport">
+		 UPDATE report_export
+ 		 <set> 
+			<if test="bean.reportNo != null">
+				 report_no = #{bean.reportNo},
+			</if>
+			<if test="bean.reportName != null">
+				 report_name = #{bean.reportName},
+			</if>
+			<if test="bean.reportType != null">
+				 report_type = #{bean.reportType},
+			</if>
+			<if test="bean.exporter != null">
+				 exporter = #{bean.exporter},
+			</if>
+			<if test="bean.dataScope != null">
+				 data_scope = #{bean.dataScope},
+			</if>
+			<if test="bean.exportStatus != null">
+				 export_status = #{bean.exportStatus},
+			</if>
+			<if test="bean.exportFormat != null">
+				 export_format = #{bean.exportFormat},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.exportTime != null">
+				 export_time = #{bean.exportTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from report_export where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from report_export r where id=#{id}
+	</select>
+
+</mapper>

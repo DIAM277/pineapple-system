@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pineapple.mappers.DeviceManageMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.pineapple.entity.po.DeviceManage">
+		<!--主键ID-->
+		<id column="id" property="id"  />
+		<!--设备编号-->
+		<result column="device_no" property="deviceNo"  />
+		<!--设备名称-->
+		<result column="device_name" property="deviceName"  />
+		<!--设备型号-->
+		<result column="device_mode1" property="deviceMode1"  />
+		<!--购买日期-->
+		<result column="purchase_date" property="purchaseDate"  />
+		<!--使用年限-->
+		<result column="service_life" property="serviceLife"  />
+		<!--设备状态 1在用 2闲置 3维修 4报废-->
+		<result column="device_status" property="deviceStatus"  />
+		<!--保养状态 1正常 2过期-->
+		<result column="maintain_status" property="maintainStatus"  />
+		<!--上次保养时间-->
+		<result column="last_maintain_date" property="lastMaintainDate"  />
+		<!--下次保养时间-->
+		<result column="next_maintain_date" property="nextMaintainDate"  />
+		<!--创建时间-->
+		<result column="create_time" property="createTime"  />
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 d.id,d.device_no,d.device_name,d.device_mode1,d.purchase_date,
+		 d.service_life,d.device_status,d.maintain_status,d.last_maintain_date,d.next_maintain_date,
+		 d.create_time,d.update_time
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  d.id = #{query.id}
+			</if>
+			<if test="query.deviceNo != null and query.deviceNo!=''">
+				 and  d.device_no = #{query.deviceNo}
+			</if>
+			<if test="query.deviceName != null and query.deviceName!=''">
+				 and  d.device_name = #{query.deviceName}
+			</if>
+			<if test="query.deviceMode1 != null and query.deviceMode1!=''">
+				 and  d.device_mode1 = #{query.deviceMode1}
+			</if>
+			<if test="query.purchaseDate != null and query.purchaseDate!=''">
+				 <![CDATA[ and  d.purchase_date=str_to_date(#{query.purchaseDate}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.serviceLife != null">
+				 and  d.service_life = #{query.serviceLife}
+			</if>
+			<if test="query.deviceStatus != null">
+				 and  d.device_status = #{query.deviceStatus}
+			</if>
+			<if test="query.maintainStatus != null">
+				 and  d.maintain_status = #{query.maintainStatus}
+			</if>
+			<if test="query.lastMaintainDate != null and query.lastMaintainDate!=''">
+				 <![CDATA[ and  d.last_maintain_date=str_to_date(#{query.lastMaintainDate}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.nextMaintainDate != null and query.nextMaintainDate!=''">
+				 <![CDATA[ and  d.next_maintain_date=str_to_date(#{query.nextMaintainDate}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTime != null and query.createTime!=''">
+				 <![CDATA[ and  d.create_time=str_to_date(#{query.createTime}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTime != null and query.updateTime!=''">
+				 <![CDATA[ and  d.update_time=str_to_date(#{query.updateTime}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.deviceNoFuzzy!= null  and query.deviceNoFuzzy!=''">
+				 and  d.device_no like concat('%', #{query.deviceNoFuzzy}, '%')
+			</if>
+			<if test="query.deviceNameFuzzy!= null  and query.deviceNameFuzzy!=''">
+				 and  d.device_name like concat('%', #{query.deviceNameFuzzy}, '%')
+			</if>
+			<if test="query.deviceMode1Fuzzy!= null  and query.deviceMode1Fuzzy!=''">
+				 and  d.device_mode1 like concat('%', #{query.deviceMode1Fuzzy}, '%')
+			</if>
+			<if test="query.purchaseDateStart!= null and query.purchaseDateStart!=''">
+				 <![CDATA[ and  d.purchase_date>=str_to_date(#{query.purchaseDateStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.purchaseDateEnd!= null and query.purchaseDateEnd!=''">
+				 <![CDATA[ and  d.purchase_date< date_sub(str_to_date(#{query.purchaseDateEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.lastMaintainDateStart!= null and query.lastMaintainDateStart!=''">
+				 <![CDATA[ and  d.last_maintain_date>=str_to_date(#{query.lastMaintainDateStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.lastMaintainDateEnd!= null and query.lastMaintainDateEnd!=''">
+				 <![CDATA[ and  d.last_maintain_date< date_sub(str_to_date(#{query.lastMaintainDateEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.nextMaintainDateStart!= null and query.nextMaintainDateStart!=''">
+				 <![CDATA[ and  d.next_maintain_date>=str_to_date(#{query.nextMaintainDateStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.nextMaintainDateEnd!= null and query.nextMaintainDateEnd!=''">
+				 <![CDATA[ and  d.next_maintain_date< date_sub(str_to_date(#{query.nextMaintainDateEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.createTimeStart!= null and query.createTimeStart!=''">
+				 <![CDATA[ and  d.create_time>=str_to_date(#{query.createTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.createTimeEnd!= null and query.createTimeEnd!=''">
+				 <![CDATA[ and  d.create_time< date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+			<if test="query.updateTimeStart!= null and query.updateTimeStart!=''">
+				 <![CDATA[ and  d.update_time>=str_to_date(#{query.updateTimeStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.updateTimeEnd!= null and query.updateTimeEnd!=''">
+				 <![CDATA[ and  d.update_time< date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM device_manage d <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM device_manage d <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.pineapple.entity.po.DeviceManage">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO device_manage
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name,
+			</if>
+			<if test="bean.deviceMode1 != null">
+				 device_mode1,
+			</if>
+			<if test="bean.purchaseDate != null">
+				 purchase_date,
+			</if>
+			<if test="bean.serviceLife != null">
+				 service_life,
+			</if>
+			<if test="bean.deviceStatus != null">
+				 device_status,
+			</if>
+			<if test="bean.maintainStatus != null">
+				 maintain_status,
+			</if>
+			<if test="bean.lastMaintainDate != null">
+				 last_maintain_date,
+			</if>
+			<if test="bean.nextMaintainDate != null">
+				 next_maintain_date,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName!=null">
+				 #{bean.deviceName},
+			</if>
+			<if test="bean.deviceMode1!=null">
+				 #{bean.deviceMode1},
+			</if>
+			<if test="bean.purchaseDate!=null">
+				 #{bean.purchaseDate},
+			</if>
+			<if test="bean.serviceLife!=null">
+				 #{bean.serviceLife},
+			</if>
+			<if test="bean.deviceStatus!=null">
+				 #{bean.deviceStatus},
+			</if>
+			<if test="bean.maintainStatus!=null">
+				 #{bean.maintainStatus},
+			</if>
+			<if test="bean.lastMaintainDate!=null">
+				 #{bean.lastMaintainDate},
+			</if>
+			<if test="bean.nextMaintainDate!=null">
+				 #{bean.nextMaintainDate},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.pineapple.entity.po.DeviceManage">
+		 INSERT INTO device_manage
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.deviceNo != null">
+				 device_no,
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name,
+			</if>
+			<if test="bean.deviceMode1 != null">
+				 device_mode1,
+			</if>
+			<if test="bean.purchaseDate != null">
+				 purchase_date,
+			</if>
+			<if test="bean.serviceLife != null">
+				 service_life,
+			</if>
+			<if test="bean.deviceStatus != null">
+				 device_status,
+			</if>
+			<if test="bean.maintainStatus != null">
+				 maintain_status,
+			</if>
+			<if test="bean.lastMaintainDate != null">
+				 last_maintain_date,
+			</if>
+			<if test="bean.nextMaintainDate != null">
+				 next_maintain_date,
+			</if>
+			<if test="bean.createTime != null">
+				 create_time,
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.deviceNo!=null">
+				 #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName!=null">
+				 #{bean.deviceName},
+			</if>
+			<if test="bean.deviceMode1!=null">
+				 #{bean.deviceMode1},
+			</if>
+			<if test="bean.purchaseDate!=null">
+				 #{bean.purchaseDate},
+			</if>
+			<if test="bean.serviceLife!=null">
+				 #{bean.serviceLife},
+			</if>
+			<if test="bean.deviceStatus!=null">
+				 #{bean.deviceStatus},
+			</if>
+			<if test="bean.maintainStatus!=null">
+				 #{bean.maintainStatus},
+			</if>
+			<if test="bean.lastMaintainDate!=null">
+				 #{bean.lastMaintainDate},
+			</if>
+			<if test="bean.nextMaintainDate!=null">
+				 #{bean.nextMaintainDate},
+			</if>
+			<if test="bean.createTime!=null">
+				 #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				 #{bean.updateTime},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.deviceNo!=null">
+				 device_no = VALUES(device_no),
+			</if>
+			<if test="bean.deviceName!=null">
+				 device_name = VALUES(device_name),
+			</if>
+			<if test="bean.deviceMode1!=null">
+				 device_mode1 = VALUES(device_mode1),
+			</if>
+			<if test="bean.purchaseDate!=null">
+				 purchase_date = VALUES(purchase_date),
+			</if>
+			<if test="bean.serviceLife!=null">
+				 service_life = VALUES(service_life),
+			</if>
+			<if test="bean.deviceStatus!=null">
+				 device_status = VALUES(device_status),
+			</if>
+			<if test="bean.maintainStatus!=null">
+				 maintain_status = VALUES(maintain_status),
+			</if>
+			<if test="bean.lastMaintainDate!=null">
+				 last_maintain_date = VALUES(last_maintain_date),
+			</if>
+			<if test="bean.nextMaintainDate!=null">
+				 next_maintain_date = VALUES(next_maintain_date),
+			</if>
+			<if test="bean.createTime!=null">
+				 create_time = VALUES(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				 update_time = VALUES(update_time),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.pineapple.entity.po.DeviceManage" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO device_manage(
+			 device_no,
+			 device_name,
+			 device_mode1,
+			 purchase_date,
+			 service_life,
+			 device_status,
+			 maintain_status,
+			 last_maintain_date,
+			 next_maintain_date,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.deviceNo},
+				 #{item.deviceName},
+				 #{item.deviceMode1},
+				 #{item.purchaseDate},
+				 #{item.serviceLife},
+				 #{item.deviceStatus},
+				 #{item.maintainStatus},
+				 #{item.lastMaintainDate},
+				 #{item.nextMaintainDate},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.pineapple.entity.po.DeviceManage">
+		 INSERT INTO device_manage(
+			 device_no,
+			 device_name,
+			 device_mode1,
+			 purchase_date,
+			 service_life,
+			 device_status,
+			 maintain_status,
+			 last_maintain_date,
+			 next_maintain_date,
+			 create_time,
+			 update_time
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.deviceNo},
+				 #{item.deviceName},
+				 #{item.deviceMode1},
+				 #{item.purchaseDate},
+				 #{item.serviceLife},
+				 #{item.deviceStatus},
+				 #{item.maintainStatus},
+				 #{item.lastMaintainDate},
+				 #{item.nextMaintainDate},
+				 #{item.createTime},
+				 #{item.updateTime}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			device_no = VALUES(device_no),
+			device_name = VALUES(device_name),
+			device_mode1 = VALUES(device_mode1),
+			purchase_date = VALUES(purchase_date),
+			service_life = VALUES(service_life),
+			device_status = VALUES(device_status),
+			maintain_status = VALUES(maintain_status),
+			last_maintain_date = VALUES(last_maintain_date),
+			next_maintain_date = VALUES(next_maintain_date),
+			create_time = VALUES(create_time),
+			update_time = VALUES(update_time)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.pineapple.entity.query.DeviceManageQuery">
+		 UPDATE device_manage d
+ 		 <set> 
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name = #{bean.deviceName},
+			</if>
+			<if test="bean.deviceMode1 != null">
+				 device_mode1 = #{bean.deviceMode1},
+			</if>
+			<if test="bean.purchaseDate != null">
+				 purchase_date = #{bean.purchaseDate},
+			</if>
+			<if test="bean.serviceLife != null">
+				 service_life = #{bean.serviceLife},
+			</if>
+			<if test="bean.deviceStatus != null">
+				 device_status = #{bean.deviceStatus},
+			</if>
+			<if test="bean.maintainStatus != null">
+				 maintain_status = #{bean.maintainStatus},
+			</if>
+			<if test="bean.lastMaintainDate != null">
+				 last_maintain_date = #{bean.lastMaintainDate},
+			</if>
+			<if test="bean.nextMaintainDate != null">
+				 next_maintain_date = #{bean.nextMaintainDate},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete d from device_manage d
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.pineapple.entity.po.DeviceManage">
+		 UPDATE device_manage
+ 		 <set> 
+			<if test="bean.deviceNo != null">
+				 device_no = #{bean.deviceNo},
+			</if>
+			<if test="bean.deviceName != null">
+				 device_name = #{bean.deviceName},
+			</if>
+			<if test="bean.deviceMode1 != null">
+				 device_mode1 = #{bean.deviceMode1},
+			</if>
+			<if test="bean.purchaseDate != null">
+				 purchase_date = #{bean.purchaseDate},
+			</if>
+			<if test="bean.serviceLife != null">
+				 service_life = #{bean.serviceLife},
+			</if>
+			<if test="bean.deviceStatus != null">
+				 device_status = #{bean.deviceStatus},
+			</if>
+			<if test="bean.maintainStatus != null">
+				 maintain_status = #{bean.maintainStatus},
+			</if>
+			<if test="bean.lastMaintainDate != null">
+				 last_maintain_date = #{bean.lastMaintainDate},
+			</if>
+			<if test="bean.nextMaintainDate != null">
+				 next_maintain_date = #{bean.nextMaintainDate},
+			</if>
+			<if test="bean.createTime != null">
+				 create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime != null">
+				 update_time = #{bean.updateTime},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from device_manage where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from device_manage d where id=#{id}
+	</select>
+
+</mapper>
