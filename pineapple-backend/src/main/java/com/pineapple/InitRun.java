@@ -24,7 +24,7 @@ public class InitRun implements ApplicationRunner {
             log.error("数据库连接异常！", e);
         }catch (Exception e){
             log.error("服务启动异常！", e);
-        }
+        }////
     }
 }
 
